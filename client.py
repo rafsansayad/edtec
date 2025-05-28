@@ -23,8 +23,8 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("document-search-client")
 
 # Disable OpenAI and httpx loggers
-logging.getLogger("openai").setLevel(logging.WARNING)
-logging.getLogger("httpx").setLevel(logging.WARNING)
+#logging.getLogger("openai").setLevel(logging.WARNING)
+#logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 # ============================================================
@@ -64,8 +64,11 @@ class MCPClient:
         # ============================================================
         # Main System Prompt
         # ============================================================
-
-        self.system_prompt = "You are a helpful RAG AI assistant named 'RAG-AI-MCP' that can answer questions about the provided documents or query the attached database for more information."
+        try:
+            with open("system_prompt.txt", "r") as f:
+                self.system_prompt = f.read().strip()
+        except FileNotFoundError:
+            print("System prompt file not found")
 
         # ============================================================
         # Initialize OpenAI Client
@@ -526,184 +529,67 @@ class MCPClient:
     # Main Chat Loop
     # ============================================================
     async def chat_loop(self):
-        """Welcome to the RAG-AI-MCP Client!"""
+        """Agent loop for Lumina educational companion"""
+        # Initial greeting
         print(f"\n{'='*50}")
-        print(f"RAG-AI-MCP Client Connected to: {self.server_name}")
+        print("🌟 Hi! I'm Lumina, your educational companion!")
+        print("I'm here to help you learn and explore together.")
+        print("What would you like to talk about today?")
         print(f"{'='*50}")
-        print("Type your queries or use these commands:")
-        print("  /debug - Toggle debug mode")
-        print("  /refresh - Refresh server capabilities")
-        print("  /resources - List available resources")
-        print("  /resource <uri> - Read a specific resource")
-        print("  /prompts - List available prompts")
-        print("  /prompt <name> <argument> - Use a specific prompt with a string as the argument")
-        print("  /tools - List available tools")
-        print("  /quit - Exit the client")
+        print("Commands: /debug /refresh /resources /tools /quit")
         print(f"{'='*50}")
         
-        # Main chat loop
+        # Main agent loop
         while True:
             try:
-                # Get user query
-                query = input("\nQuery: ").strip()
+                # Wait for user input
+                query = input("\n💫 You: ").strip()
                 
-                # Handle commands
-                if query.lower() == '/quit':
+                # Handle exit
+                if query.lower() in ['/quit', 'bye', 'goodbye']:
+                    print("\n🌟 Lumina: It was wonderful learning with you today!")
+                    print("Keep being curious and keep learning! See you soon! ✨")
                     break
 
-                # Toggle debug mode
+                # Handle commands
                 elif query.lower() == '/debug':
                     self.debug = not self.debug
-                    print(f"\nDebug mode {'enabled' if self.debug else 'disabled'}")
+                    print(f"\n🔧 Debug mode {'enabled' if self.debug else 'disabled'}")
                     continue
 
-                # Refresh server capabilities
                 elif query.lower() == '/refresh':
                     await self.refresh_capabilities()
-                    print("\nServer capabilities refreshed")
+                    print("\n🔄 My capabilities have been refreshed!")
                     continue
 
-                # List available resources
                 elif query.lower() == '/resources':
                     resources = await self.list_resources()
-                    print("\nAvailable Resources:")
+                    print("\n📚 Here are the resources I can access:")
                     for res in resources:
-                        print(f"  - {res.uri}")
-                        if res.description:
-                            print(f"    {res.description}")
+                        print(f"  📄 {res.uri}")
                     continue
 
-                # Read content from a resource
-                elif query.lower().startswith('/resource '):
-                    uri = query[10:].strip()
-                    print(f"\nFetching resource: {uri}")
-                    content = await self.read_resource(uri)
-                    print(f"\nResource Content ({uri}):")
-                    print("-----------------------------------")
-                    # Print first 500 chars with option to see more
-                    if len(content) > 500:
-                        print(content[:500] + "...")
-                        print("(Resource content truncated for display purposes but full content is included in message history)")
-                    else:
-                        print(content)
-                    continue
-
-                # List available prompts
-                elif query.lower() == '/prompts':
-                    prompts = await self.list_prompts()
-                    print("\nAvailable Prompts:")
-                    for prompt in prompts:
-                        print(f"  - {prompt.name}")
-                        if prompt.description:
-                            print(f"    {prompt.description}")
-                        if prompt.arguments:
-                            print(f"    Arguments: {', '.join(arg.name for arg in prompt.arguments)}")
-                    continue
-
-                # Run a specific prompt with arguments
-                elif query.lower().startswith('/prompt '):
-                    
-                    # Parse: /prompt name sentence of arguments
-                    parts = query[8:].strip().split(maxsplit=1)
-                    if not parts:
-                        print("Error: Prompt name required")
-                        continue
-                    
-                    name = parts[0]
-                    arguments = {}
-                    
-                    # If there are arguments (anything after the prompt name)
-                    if len(parts) > 1:
-                        arg_text = parts[1]
-                        
-                        # Get the prompt to check its expected arguments
-                        prompt_info = None
-                        for prompt in self.available_prompts:
-                            if prompt.name == name:
-                                prompt_info = prompt
-                                break
-                                
-                        if prompt_info and prompt_info.arguments and len(prompt_info.arguments) > 0:
-                            # Use the first argument name as the key for the entire sentence
-                            arguments[prompt_info.arguments[0].name] = arg_text
-                        else:
-                            # Default to using "text" as the argument name if no prompt info available
-                            arguments["text"] = arg_text
-                    
-                    print(f"\nGetting prompt template: {name}")
-                    prompt_result = await self.get_prompt(name, arguments)
-                    
-                    # Process the prompt with OpenAI and add to conversation
-                    if not self.openai:
-                        print("Error: OpenAI client not initialized. Cannot process prompt.")
-                        continue
-                        
-                    messages = prompt_result.messages
-                    
-                    # Convert messages to OpenAI format and include relevant history
-                    openai_messages = []
-                    
-                    # First add the last few user messages to provide document context
-                    # (up to 5 recent messages but skip system messages and error messages)
-                    recent_messages = []
-                    for msg in reversed(self.message_history[-10:]):
-                        if msg['role'] in ['user', 'assistant'] and len(recent_messages) < 5:
-                            recent_messages.append({
-                                "role": msg['role'],
-                                "content": msg['content']
-                            })
-                    
-                    # Add recent messages in correct order (oldest first)
-                    openai_messages.extend(reversed(recent_messages))
-                    
-                    # Then add the prompt messages
-                    for msg in messages:
-                        content = msg.content.text if hasattr(msg.content, 'text') else str(msg.content)
-                        openai_messages.append({
-                            "role": msg.role,
-                            "content": content
-                        })
-                    
-                    print("Processing prompt...")
-
-                    try:
-                        response = self.openai.chat.completions.create(
-                            model="gpt-4o",
-                            messages=openai_messages
-                        )
-                        
-                        response_content = response.choices[0].message.content
-                        # Add the prompt and response to conversation history
-                        for msg in messages:
-                            content = msg.content.text if hasattr(msg.content, 'text') else str(msg.content)
-                            await self.add_to_history(msg.role, content)
-                        
-                        await self.add_to_history("assistant", response_content)
-                        
-                        print("\nResponse:")
-                        print(response_content)
-                    
-                    except Exception as e:
-                        error_msg = f"\nError processing prompt with OpenAI: {str(e)}"
-                        print(error_msg)
-                    continue
-                
-                # List available tools
                 elif query.lower() == '/tools':
-                    print("\nAvailable Tools:")
+                    print("\n🛠️ Here are my special abilities:")
                     for tool in self.available_tools:
-                        print(f"  - {tool.name}")
-                        if tool.description:
-                            print(f"    {tool.description}")
+                        print(f"  🔨 {tool.name}: {tool.description}")
                     continue
+
+                # Process regular conversation
+                elif query:
+                    print("\n🌟 Lumina: Let me think about that...")
+                    response = await self.process_query(query)
+                    print(f"\n🌟 Lumina: {response}")
+                
+                # Handle empty input
+                else:
+                    print("\n🌟 Lumina: I'm here when you're ready to talk! 😊")
                     
-                # Process regular queries
-                print("\nProcessing query...")
-                response = await self.process_query(query)
-                print("\n" + response)
-                    
+            except KeyboardInterrupt:
+                print("\n\n🌟 Lumina: Goodbye! Keep exploring and learning! ✨")
+                break
             except Exception as e:
-                print(f"\nError: {str(e)}")
+                print(f"\n❌ Oops! Something went wrong: {str(e)}")
                 if self.debug:
                     import traceback
                     traceback.print_exc()
@@ -751,6 +637,11 @@ async def main():
     # Cleanup resources
     finally:
         await client.cleanup()
+
+    # After running the client and exiting:
+    with open("message_history.json", "w") as f:
+        json.dump(client.message_history, f, indent=2, default=lambda o: o.__dict__ if hasattr(o, '__dict__') else str(o))
+    print("Message history saved to 'message_history.json'")
 
 if __name__ == "__main__":
     asyncio.run(main())

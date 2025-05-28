@@ -1,0 +1,54 @@
+{
+  "student": {
+    "name": "Alex",
+    "age": 8,
+    "grade": 3,
+    "learning_style": "visual",
+    "interests": ["space", "animals", "building"],
+    "conditions": ["mild ADHD"],
+    "attention_span": "15-20 minutes"
+  },
+  "trends": {
+    "weekly": {"focus_decline": "Wednesday-Friday", "best_days": ["Monday", "Tuesday"], "energy_pattern": "morning high, afternoon low"},
+    "monthly": {"progress_subjects": ["science", "math"], "struggling_areas": ["reading comprehension"], "motivation_trend": "increasing"}
+  },
+  "attention_data": {
+    "daily_patterns": {"9am": 95, "11am": 80, "2pm": 60, "4pm": 40},
+    "recent_sessions": [{"date": "2024-01-15", "start_attention": 90, "end_attention": 70, "breaks_needed": 2}],
+    "optimal_duration": 18
+  },
+  "history": {
+    "subjects": {
+      "math": {
+        "current_level": "addition/subtraction",
+        "struggles": ["multiplication"],
+        "strengths": ["counting", "patterns"]
+      },
+      "reading": {
+        "current_level": "grade 2",
+        "struggles": ["comprehension"],
+        "strengths": ["phonics", "sight words"]
+      },
+      "science": {
+        "current_level": "beginner",
+        "interests": ["space", "animals"],
+        "completed": ["weather", "plants"]
+      }
+    },
+    "recent_activities": [
+      {"date": "2024-01-15", "subject": "math", "activity": "addition practice", "score": 85, "duration": 18},
+      {"date": "2024-01-14", "subject": "reading", "activity": "story comprehension", "score": 72, "duration": 12},
+      {"date": "2024-01-13", "subject": "science", "activity": "animal facts", "score": 95, "duration": 25}
+    ],
+    "patterns": {
+      "best_time": "morning",
+      "struggles_with": "long sessions",
+      "motivated_by": "games and rewards"
+    }
+  },
+  "goals": {
+    "teacher_goals": ["improve reading comprehension", "basic multiplication", "science vocabulary"],
+    "parent_goals": ["build confidence", "enjoy learning", "develop focus"],
+    "timeline": "3 months"
+  }
+} 

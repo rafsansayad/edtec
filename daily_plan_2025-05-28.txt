@@ -1,0 +1,61 @@
+DAILY PLAN - Wednesday, May 28, 2025
+==================================================
+
+## TODAY's STUDY PLAN FOR ALEX
+
+### WEEKLY FOCUS AREAS
+- Primary Subject Focus: Reading Comprehension
+- Secondary Reinforcement Topics: Science, Math
+
+### DAILY SESSIONS (15-20 minutes each)
+
+**Morning** *(Based on 'energy_pattern' and 'daily_patterns' trends)*
+- High-Focus Academic Work
+
+9:00 - 9:18
+- Activity: Reading Comprehension
+- Lumina Tools:  
+  - **canvas_video:** Use for visual explanation of reading strategies. 
+  - **python_runner:** Use for interactive demos demonstrating sentence building.
+
+11:00 - 11:18
+- Activity: Science 
+- Lumina Tools: 
+  - **python_runner:** Use for interactive demos on science concepts. 
+
+**Afternoon** *(Based on 'energy_pattern' and 'daily_patterns' trends)*
+
+2:00 - 2:18
+- Activity: Hands-on Math Activity 
+- Lumina Tools: 
+  - **python_runner:** Use for interactive math demos.
+
+4:00 - 4:18
+- Activity: Creative Writing/Fun Reading 
+- Lumina Tools: 
+  - **notepad:** Use for tracking progress.   
+
+**NOTE:** Include 3-minute movement breaks after each session considering 'breaks_needed' trend.
+
+### LUMINA TOOL USAGE
+
+- **create_quiz:** Conduct a mini-assessment of overall learning progress at the end of the day. 
+- **attention_monitor:** Use throughout the day to track and ensure optimal focus during the learning sessions.
+- **parent_notify:** Utilize to update Alex's parents about his progress, achievements, and upcoming goals.
+- **analyzer_llm:** Use for further pattern analysis to tweak learning plan if required.
+- **rag_autism_adhd:** Apply the recommended ADHD-friendly strategies during the planning and execution of the study schedule.
+
+### PROGRESS CHECKPOINTS
+
+- Conduct a weekly mini-assessment every Friday to gauge the improvement in reading comprehension. 
+- Set a celebration milestone: Once Alex achieves a consistent 80% success rate in his reading comprehension quizzes.
+- Adjustment trigger: If Alex's attention drops below 40 during an activity, switch to a lighter topic or take a movement break.
+
+### MOTIVATIONAL STRATEGIES
+
+- Interest-based rewards: Allow Alex to choose a fun activity or game after reaching his daily goals.
+- Visual progress tracking: Use the *Lumina notepad* tool to visually display his progress - creates anticipation for completion.
+- Short-term achievable goals: Keep goals simple and achievable, e.g., "Answer correctly 4/5 reading comprehension questions."
+- Movement breaks: Include short, fun movement breaks - jumping jacks, stretching, or quick dance-off to keep him active and engaged.
+
+Major focus: Building confidence, rewarding progress, and maintaining engagement. Make learning an enjoyable process for Alex.

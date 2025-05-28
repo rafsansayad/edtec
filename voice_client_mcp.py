@@ -2,6 +2,8 @@ import asyncio
 import json
 import os
 from contextlib import AsyncExitStack
+from datetime import datetime
+import random
 import websockets
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -12,7 +14,19 @@ class LuminaWithMCP:
         self.session = None
         self.exit_stack = AsyncExitStack()
         self.available_tools = []
+        self.attention_check_interval = 120  # 2 minutes
+        self.low_attention_threshold = 60
         
+    def load_daily_plan(self):
+        """Load today's plan if exists"""
+        today = datetime.now().strftime("%Y-%m-%d")
+        filename = f"daily_plan_{today}.txt"
+        try:
+            with open(filename, "r") as f:
+                return f.read()
+        except FileNotFoundError:
+            return None
+
     async def connect_to_mcp(self, server_script="server.py"):
         """Connect to MCP server"""
         server_params = StdioServerParameters(command="python", args=[server_script], env=None)
@@ -57,9 +71,14 @@ class LuminaWithMCP:
             return False
 
     async def setup_session(self):
-        """Setup session with tools"""
+        """Setup session with tools and daily plan"""
         with open("system_prompt.txt", "r") as f:
             instructions = f.read().strip()
+        
+        # Add daily plan context
+        daily_plan = self.load_daily_plan()
+        if daily_plan:
+            instructions += f"\n\nTODAY'S PLAN TO FOLLOW:\n{daily_plan}\n\nStart teaching autonomously. Check attention every 2 minutes and provide entertainment if needed."
             
         config = {
             "type": "session.update",
@@ -72,7 +91,7 @@ class LuminaWithMCP:
             }
         }
         await self.openai_ws.send(json.dumps(config))
-        print("🎯 Session configured!")
+        print("🎯 Session configured with daily plan!")
 
     async def execute_mcp_tool(self, tool_name, arguments):
         """Execute MCP tool"""
@@ -81,6 +100,30 @@ class LuminaWithMCP:
             return result.content[0].text if hasattr(result, 'content') and result.content else str(result)
         except Exception as e:
             return f"Error: {str(e)}"
+
+    async def check_attention(self):
+        """Check attention and provide entertainment if low"""
+        print("👁️ Checking attention...")
+        attention_score = random.randint(40, 100)  # Mock attention score
+        
+        if attention_score < self.low_attention_threshold:
+            print(f"⚠️ Low attention detected: {attention_score}%")
+            entertainment_options = [
+                "Let's watch a fun space video!",
+                "Time for an animal fact game!",
+                "Let's build something with blocks!",
+                "How about a quick movement break?"
+            ]
+            entertainment = random.choice(entertainment_options)
+            await self.send_text_message(f"Attention is low ({attention_score}%). {entertainment}")
+        else:
+            print(f"✅ Good attention: {attention_score}%")
+
+    async def attention_monitor_loop(self):
+        """Periodic attention monitoring"""
+        while True:
+            await asyncio.sleep(self.attention_check_interval)
+            await self.check_attention()
 
     async def handle_tool_call(self, item):
         """Handle function calls"""
@@ -99,6 +142,8 @@ class LuminaWithMCP:
             "type": "response.create",
             "response": {"modalities": ["text"]}
         }))
+        
+        await asyncio.sleep(2)  # Slow down tool execution
 
     async def send_text_message(self, text):
         """Send text message"""
@@ -112,6 +157,17 @@ class LuminaWithMCP:
             "response": {"modalities": ["text"]}
         }))
 
+    async def start_autonomous_teaching(self):
+        """Start autonomous teaching based on daily plan"""
+        daily_plan = self.load_daily_plan()
+        if daily_plan:
+            print("🎓 Starting autonomous teaching...")
+            await self.send_text_message("Start today's lesson plan")
+            # Start attention monitoring
+            asyncio.create_task(self.attention_monitor_loop())
+        else:
+            print("📝 No daily plan found. Generate one first.")
+
     async def listen(self):
         """Listen for responses"""
         try:
@@ -122,6 +178,7 @@ class LuminaWithMCP:
                     print(data["delta"], end="", flush=True)
                 elif data["type"] == "response.text.done":
                     print()
+                    await asyncio.sleep(1)  # Slow down responses
                 elif data["type"] == "response.output_item.done":
                     if "item" in data and data["item"]["type"] == "function_call":
                         await self.handle_tool_call(data["item"])
@@ -129,6 +186,7 @@ class LuminaWithMCP:
                     print("\n✅ Session created!")
                 elif data["type"] == "session.updated":
                     print("\n✅ Session updated!")
+                    await self.start_autonomous_teaching()
                 elif data["type"] == "error":
                     print(f"\n❌ Error: {data}")
                     
@@ -145,9 +203,8 @@ class LuminaWithMCP:
         if not await self.connect_to_realtime():
             return
             
-        print("\n🌟 Hi! I'm Lumina with educational tools!")
-        print("Type messages to chat, 'q' to quit")
-        print(f"Tools: {[tool.name for tool in self.available_tools]}")
+        print(f"\n🌟 Lumina ready! Following today's plan...")
+        print("Type messages to interact, 'q' to quit")
         
         listen_task = asyncio.create_task(self.listen())
         
@@ -162,7 +219,7 @@ class LuminaWithMCP:
                 if user_input.strip():
                     print("🌟 Lumina: ", end="", flush=True)
                     await self.send_text_message(user_input)
-                    await asyncio.sleep(0.1)
+                    await asyncio.sleep(0.5)  # Slower user interaction
                     
         except KeyboardInterrupt:
             print("\n🌟 Goodbye!")

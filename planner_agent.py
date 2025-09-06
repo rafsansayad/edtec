@@ -48,18 +48,18 @@ class DailyPlannerAgent:
             f.write(f"DAILY PLAN - {datetime.now().strftime('%A, %B %d, %Y')}\n")
             f.write("=" * 50 + "\n\n")
             f.write(plan)
-        print(f"📅 Daily plan saved to {filename}")
+        print(f"Daily plan saved to {filename}")
 
     async def run(self):
-        print("📅 Daily Planner Agent Starting...")
+        print("Daily Planner Agent Starting...")
         
         data = self.load_data()
-        print(f"👨‍🎓 Planning for: {data['student']['name']}")
+        print(f"Planning for: {data['student']['name']}")
         
         plan = await self.create_daily_plan(data)
         self.save_plan(plan)
         
-        print("\n📋 Today's Plan:")
+        print("\nToday's Plan:")
         print("=" * 30)
         print(plan)
 

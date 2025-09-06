@@ -1,6 +1,3 @@
-# ============================================================
-# Dependencies
-# ============================================================
 
 import os
 import logging
@@ -25,30 +22,18 @@ import glob
 from importlib import metadata
 from langchain_community.document_loaders import PyPDFLoader
 
-# ============================================================
-# Logging
-# ============================================================
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("mcp-edtec")
 
-# ============================================================
-# Environment Variables
-# ============================================================
 
 # Load environment variables from .env file
 dotenv.load_dotenv()
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
-# ============================================================
-# Initialize server
-# ============================================================
 
 server = Server("mcp-educational-assistant")
 
-# ============================================================
-# Initialize ChromaDB client
-# ============================================================
 
 client = None
 embedding_function = None
@@ -77,9 +62,6 @@ try:
 except Exception as e:
     logger.error(f"Error initializing components: {e}")
 
-# ============================================================
-# Format search result helper function for query_document tool
-# ============================================================
 def format_search_result(document: str, distance: float, metadata: dict[str, object] = None) -> str:
     """Format a search result into a readable string."""
     result = f"Score: {1 - distance:.4f} (closer to 1 is better)\n"
@@ -91,9 +73,6 @@ def format_search_result(document: str, distance: float, metadata: dict[str, obj
     result += f"Content: {document}"
     return result
 
-# ============================================================
-# List available tools in the server
-# ============================================================
 @server.list_tools()
 async def handle_list_tools() -> list[Tool]:
     """List available tools in the server."""
@@ -199,9 +178,6 @@ async def handle_list_tools() -> list[Tool]:
         )
     ]
 
-# ============================================================
-# Handle tool execution requests
-# ============================================================
 @server.call_tool()
 async def handle_call_tool(name: str, arguments: dict | None) -> list[TextContent | ImageContent | EmbeddedResource]:
     """Handle tool execution requests."""
@@ -243,9 +219,6 @@ async def handle_call_tool(name: str, arguments: dict | None) -> list[TextConten
     else:
         raise ValueError(f"Unknown tool: {name}")
 
-# ============================================================
-# List available resources in the server
-# ============================================================
 @server.list_resources()
 async def handle_list_resources() -> list[Resource]:
     """List educational resources"""
@@ -294,9 +267,6 @@ async def handle_list_resources() -> list[Resource]:
         )
     ]
 
-# ============================================================
-# Handle reading PDF resources
-# ============================================================
 @server.read_resource()
 async def handle_read_resource(uri: str):
     """Handle reading educational resources"""
@@ -316,9 +286,6 @@ async def handle_read_resource(uri: str):
     else:
         return f"Resource not found: {uri}"
 
-# ============================================================
-# List available prompts in the server
-# ============================================================
 @server.list_prompts()
 async def handle_list_prompts() -> list[Prompt]:
     """List available prompts from the server"""
@@ -347,9 +314,6 @@ async def handle_list_prompts() -> list[Prompt]:
         )
     ]
 
-# ============================================================
-# Handle prompt execution requests
-# ============================================================
 @server.get_prompt()
 async def handle_get_prompt(name: str, arguments: dict[str, str] | None) -> GetPromptResult:
     """Generate a prompt based on the requested type"""
@@ -429,9 +393,6 @@ Be comprehensive but focus on quality over quantity. If no mention of the reques
         raise ValueError(f"Unknown prompt: {name}")
 
 
-# ============================================================
-# Run the MCP server using stdin/stdout streams
-# ============================================================   
 async def main():
     """Run the MCP server using stdin/stdout streams"""
     # Get the distribution info for versioning
@@ -455,9 +416,6 @@ async def main():
             ),
         )
 
-# ============================================================
-# Main Function
-# ============================================================
 if __name__ == "__main__":
     import asyncio
     asyncio.run(main())

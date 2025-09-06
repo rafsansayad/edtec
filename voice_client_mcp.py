@@ -67,15 +67,15 @@ class LuminaWithMCP:
             self.session = await self.exit_stack.enter_async_context(ClientSession(stdio, write))
             
             init_result = await self.session.initialize()
-            print(f"🔗 Connected to MCP: {init_result.serverInfo.name}")
+            print(f"Connected to MCP: {init_result.serverInfo.name}")
             
             tools_response = await self.session.list_tools()
             self.available_tools = tools_response.tools
-            print(f"🛠️ Loaded {len(self.available_tools)} tools")
+            print(f"Loaded {len(self.available_tools)} tools")
             self.log_activity("Session started - Lumina connected")
             return True
         except Exception as e:
-            print(f"❌ MCP failed: {e}")
+            print(f"MCP connection failed: {e}")
             return False
 
     def convert_mcp_tools_to_realtime(self):
@@ -86,7 +86,7 @@ class LuminaWithMCP:
         """Connect to OpenAI Realtime API"""
         api_key = os.getenv("OPENAI_API_KEY")
         if not api_key:
-            print("❌ OPENAI_API_KEY not set!")
+            print("Error: OPENAI_API_KEY not set")
             return False
             
         url = "wss://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview-2024-10-01"
@@ -94,11 +94,11 @@ class LuminaWithMCP:
         
         try:
             self.openai_ws = await websockets.connect(url, additional_headers=headers)
-            print("🌟 Connected to OpenAI Realtime!")
+            print("Connected to OpenAI Realtime API")
             await self.setup_session()
             return True
         except Exception as e:
-            print(f"❌ Realtime failed: {e}")
+            print(f"Realtime connection failed: {e}")
             return False
 
     async def setup_session(self):
@@ -122,7 +122,7 @@ class LuminaWithMCP:
             }
         }
         await self.openai_ws.send(json.dumps(config))
-        print("🎯 Session configured with daily plan!")
+        print("Session configured with daily plan")
 
     async def execute_mcp_tool(self, tool_name, arguments):
         """Execute MCP tool"""
@@ -134,11 +134,11 @@ class LuminaWithMCP:
 
     async def check_attention(self):
         """Check attention and provide entertainment if low"""
-        print("👁️ Checking attention...")
+        print("Checking attention...")
         attention_score = random.randint(40, 100)  # Mock attention score
         
         if attention_score < self.low_attention_threshold:
-            print(f"⚠️ Low attention detected: {attention_score}%")
+            print(f"Low attention detected: {attention_score}%")
             self.log_activity(f"Low attention: {attention_score}% - Providing entertainment")
             entertainment_options = [
                 "Let's watch a fun space video!",
@@ -149,7 +149,7 @@ class LuminaWithMCP:
             entertainment = random.choice(entertainment_options)
             await self.send_text_message(f"Attention is low ({attention_score}%). {entertainment}")
         else:
-            print(f"✅ Good attention: {attention_score}%")
+            print(f"Good attention: {attention_score}%")
             self.log_activity(f"Good attention: {attention_score}%")
 
     async def attention_monitor_loop(self):
@@ -177,7 +177,7 @@ class LuminaWithMCP:
             else:
                 self.log_activity(f"Quiz failed: {quiz_score}% on {topic} - Need more practice")
         
-        print(f"🔧 Calling: {tool_name}")
+        print(f"Calling tool: {tool_name}")
         self.log_activity(f"Tool used: {tool_name} - {args}")
         
         # Check if can move to next topic
@@ -216,13 +216,13 @@ class LuminaWithMCP:
         """Start autonomous teaching based on daily plan"""
         daily_plan = self.load_daily_plan()
         if daily_plan:
-            print("🎓 Starting autonomous teaching...")
+            print("Starting autonomous teaching...")
             self.log_activity("Autonomous teaching started")
             await self.send_text_message("Start with first topic. Teach thoroughly and give quiz.")
             # Start attention monitoring
             asyncio.create_task(self.attention_monitor_loop())
         else:
-            print("📝 No daily plan found. Generate one first.")
+            print("No daily plan found. Generate one first.")
 
     async def listen(self):
         """Listen for responses"""
@@ -239,49 +239,49 @@ class LuminaWithMCP:
                     if "item" in data and data["item"]["type"] == "function_call":
                         await self.handle_tool_call(data["item"])
                 elif data["type"] == "session.created":
-                    print("\n✅ Session created!")
+                    print("\nSession created")
                 elif data["type"] == "session.updated":
-                    print("\n✅ Session updated!")
+                    print("\nSession updated")
                     await self.start_autonomous_teaching()
                 elif data["type"] == "error":
-                    print(f"\n❌ Error: {data}")
+                    print(f"\nError: {data}")
                     
         except Exception as e:
-            print(f"❌ Listen error: {e}")
+            print(f"Listen error: {e}")
 
     async def run(self):
         """Main loop"""
-        print("🔗 Connecting to MCP...")
+        print("Connecting to MCP...")
         if not await self.connect_to_mcp():
             return
             
-        print("🌐 Connecting to OpenAI...")
+        print("Connecting to OpenAI...")
         if not await self.connect_to_realtime():
             return
             
-        print(f"\n🌟 Lumina ready! Following today's plan...")
-        print(f"📝 Logging to: {self.log_file}")
+        print(f"\nLumina ready! Following today's plan...")
+        print(f"Logging to: {self.log_file}")
         print("Type messages to interact, 'q' to quit")
         
         listen_task = asyncio.create_task(self.listen())
         
         try:
             while True:
-                user_input = await asyncio.get_event_loop().run_in_executor(None, input, "\n💫 You: ")
+                user_input = await asyncio.get_event_loop().run_in_executor(None, input, "\nYou: ")
                 
                 if user_input.lower() == 'q':
-                    print("🌟 Goodbye!")
+                    print("Goodbye!")
                     self.log_activity("Session ended")
                     break
                 
                 if user_input.strip():
-                    print("🌟 Lumina: ", end="", flush=True)
+                    print("Lumina: ", end="", flush=True)
                     self.log_activity(f"User input: {user_input}")
                     await self.send_text_message(user_input)
                     await asyncio.sleep(0.5)  # Slower user interaction
                     
         except KeyboardInterrupt:
-            print("\n🌟 Goodbye!")
+            print("\nGoodbye!")
             self.log_activity("Session interrupted")
         finally:
             listen_task.cancel()

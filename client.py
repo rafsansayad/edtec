@@ -1,6 +1,3 @@
-# ============================================================
-# Dependencies
-# ============================================================
 
 import asyncio
 import json
@@ -15,9 +12,6 @@ from mcp.client.stdio import stdio_client
 
 from openai import OpenAI
 
-# ============================================================
-# Logging
-# ============================================================
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("document-search-client")
@@ -27,9 +21,6 @@ logger = logging.getLogger("document-search-client")
 #logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
-# ============================================================
-# Environment Variables
-# ============================================================
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
@@ -47,32 +38,21 @@ class MCPClient:
         Args:
             debug: Whether to enable debug logging
         """
-        # ============================================================
-        # Initialize session and client objects
-        # ============================================================
+
 
         self.session: Optional[ClientSession] = None
         self.exit_stack = AsyncExitStack()
         self.debug = debug
-        
-        # ============================================================
-        # Message history tracking
-        # ============================================================
 
         self.message_history = []
         
-        # ============================================================
-        # Main System Prompt
-        # ============================================================
         try:
             with open("system_prompt.txt", "r") as f:
                 self.system_prompt = f.read().strip()
         except FileNotFoundError:
             print("System prompt file not found")
 
-        # ============================================================
-        # Initialize OpenAI Client
-        # ============================================================
+
         try:
             self.openai = OpenAI(api_key=OPENAI_API_KEY) if OPENAI_API_KEY else None
             if not self.openai:
@@ -82,10 +62,6 @@ class MCPClient:
             logger.error(f"Error initializing OpenAI client: {e}")
             self.openai = None
         
-        # ============================================================
-        # Server connection info
-        # ============================================================
-
         self.available_tools = []
         self.available_resources = []
         self.available_prompts = []
